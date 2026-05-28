@@ -99,3 +99,22 @@ Based on load testing (1500 VU spike test):
 | PG connections | 70 (of 100 max) | 100 (then errors) |
 | App P95 latency | < 200ms @ 300 RPS | degrades > 500 RPS |
 | Total throughput | ~300 RPS sustained | ~500 RPS with degradation |
+
+## Key Thresholds
+
+| Metric                 | Warning       | Critical |
+| ---------------------- | ------------- | -------- |
+| CPU (any host)         | > 70%         | > 90%    |
+| Memory (any host)      | > 80%         | > 95%    |
+| Disk usage             | > 70%         | > 85%    |
+| APISIX P95 latency     | > 500ms       | > 2000ms |
+| APISIX 5xx rate        | > 1%          | > 5%     |
+| PG connections         | > 70 (of 100) | > 90     |
+| PG cache hit ratio     | < 99%         | < 95%    |
+| RabbitMQ queue depth   | > 100         | > 1000   |
+| System load (per host) | > 1.5         | > 2.0    |
+
+## Access Methods
+
+- **Grafana**: https://d34n1xxxxx.cloudfront.net
+- **Bastion SSH**: 18.181.xxx.xx (via SSM or direct SSH)

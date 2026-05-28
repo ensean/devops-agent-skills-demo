@@ -6,25 +6,12 @@ description: Investigation procedures for the Shop Golang Microservices platform
   unavailability, database connection issues, message queue backlog, or
   infrastructure resource exhaustion in the shop-golang-microservices environment.
 ---
+
 # Shop Microservices Incident Investigation
 
 Use this skill when investigating incidents related to the Shop Golang Microservices platform, including API errors, latency spikes, service outages, database issues, or infrastructure problems.
 
-## Architecture Overview
-
-```
-Internet → CloudFront (E3IHUD2HRN3WOJ) → VPC Origin → APISIX (172.31.59.165:9080) → Go Services (172.31.50.12) → PostgreSQL + RabbitMQ (172.31.56.99)
-```
-
-| Component                  | Instance                    | IP            | Ports                                             |
-| -------------------------- | --------------------------- | ------------- | ------------------------------------------------- |
-| APISIX Gateway             | i-01c687bxxxx(c8g.large)    | 172.31.59.165 | 9080 (data), 9180 (admin), 9091 (prometheus)      |
-| App (3 Go services)        | i-0cc6cfcc5xxxx (m8g.large) | 172.31.50.12  | 5000 (product), 5002 (identity), 5004 (inventory) |
-| DB (PostgreSQL + RabbitMQ) | i-01557e2fdxxxx (m8g.large) | 172.31.56.99  | 5432 (PG), 5672 (AMQP), 15672 (RabbitMQ mgmt)     |
-| Observability              | i-01c95234cxxxx (m8g.large) | 172.31.61.15  | 9090 (Prometheus), 3000 (Grafana), 3100 (Loki)    |
-| Bastion                    | i-06d1299c3xxxx (t3.medium) | 18.181.xxx.xx | 22 (SSH)                                          |
-
-All application instances are in **private subnet** `subnet-0225ba5d097f9xxxx` (ap-northeast-1a), accessible via SSM or SSH jump through bastion.
+Refer to `references/architecture-reference.md` for network topology, security groups, and service configuration details. Refer to `references/metrics-reference.md` for Prometheus queries and Loki log queries.
 
 ## Step 1: Determine Incident Scope
 
@@ -219,21 +206,3 @@ Provide a summary with:
 4. **Severity**: Critical / High / Medium / Low
 5. **Remediation**: Actions taken or recommended
 6. **Prevention**: Long-term fixes (scaling, alerting, architecture changes)
-
-## Key Thresholds
-
-| Metric                 | Warning       | Critical |
-| ---------------------- | ------------- | -------- |
-| CPU (any host)         | > 70%         | > 90%    |
-| Memory (any host)      | > 80%         | > 95%    |
-| Disk usage             | > 70%         | > 85%    |
-| APISIX P95 latency     | > 500ms       | > 2000ms |
-| APISIX 5xx rate        | > 1%          | > 5%     |
-| PG connections         | > 70 (of 100) | > 90     |
-| PG cache hit ratio     | < 99%         | < 95%    |
-| RabbitMQ queue depth   | > 100         | > 1000   |
-| System load (per host) | > 1.5         | > 2.0    |
-
-## Access Methods
-
-- **Grafana**: https://d34n1xxxxx.cloudfront.net
